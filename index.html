@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f6b63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="診断士カード">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>診断士1次 苦手論点カード</title>
+<style>
+:root{
+  --bg:#f3f5f4; --paper:#ffffff; --subtle:#eaf0ee; --ink:#1d2624; --muted:#5d6b68; --line:#d5ddda;
+  --accent:#1f6b63; --accent-fg:#ffffff; --accent-soft:#dcece9;
+  --good:#2f7d4b; --warn:#a86a12; --bad:#b23b30;
+  --f-body:"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  --f-mono:ui-monospace,"Consolas",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#121816; --paper:#1a2220; --subtle:#222d2a; --ink:#e4ebe9; --muted:#9aa9a5; --line:#2e3a37;
+    --accent:#5fb8ac; --accent-fg:#0d1715; --accent-soft:#1f3532;
+    --good:#6cc28b; --warn:#e0a54a; --bad:#ec7d72;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:680px;margin:0 auto;padding:max(16px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(56px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px}
+h1{font-size:1.1rem;margin:0;font-weight:800}
+.sub{font-size:.78rem;color:var(--muted);margin:2px 0 0}
+.btn{font:inherit;font-size:.8rem;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 13px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;white-space:nowrap}
+.tab{font:inherit;font-size:.78rem;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.tab.active{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.tab:disabled{opacity:.45;cursor:not-allowed}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.8rem}
+.seg{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:2px}
+.seg button{font:inherit;font-size:.78rem;font-weight:700;border:0;background:transparent;color:var(--muted);padding:5px 11px;border-radius:7px;cursor:pointer}
+.seg button.active{background:var(--accent);color:var(--accent-fg)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.bar{height:6px;border-radius:99px;background:var(--subtle);overflow:hidden}
+.bar > div{height:100%;background:var(--accent);transition:width .25s}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.badge{display:inline-block;font-size:.74rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.q-hint{font-size:.76rem;color:var(--muted);margin:0 0 6px;font-weight:600}
+.q-title{font-size:1.05rem;font-weight:800;margin:0;line-height:1.55}
+.reveal-btn{width:100%;padding:14px;font-size:.95rem;border-radius:12px}
+.ans-box{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:12px}
+.concl{background:var(--accent-soft);border-radius:10px;padding:12px}
+.concl small{display:block;font-size:.73rem;font-weight:700;color:var(--accent);margin-bottom:2px}
+.concl div{font-weight:800;font-size:.96rem;line-height:1.45}
+.info-block{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:.86rem}
+.grade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gbtn{font:inherit;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 6px;cursor:pointer;text-align:center}
+.gbtn b{display:block;font-size:.86rem}
+.gbtn small{font-size:.73rem;color:var(--muted)}
+.gbtn.again b{color:var(--bad)}
+.gbtn.hard b{color:var(--warn)}
+.gbtn.good b{color:var(--good)}
+.hidden{display:none!important}
+.dg-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:.78rem}
+.dg-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:.76rem;text-align:center}
+.dg-grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;font-size:.74rem;text-align:center}
+@media (max-width:440px){.dg-grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dg-cell{border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)}
+.dg-cell.hi{border:2px solid var(--accent);background:var(--accent-soft)}
+.dg-span2{grid-column:span 2}
+.dg-flow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:9px;font-size:.78rem;background:var(--bg)}
+input[type=search]{width:100%;font:inherit;font-size:.88rem;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+details.item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.88rem}
+details.item summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+details.item summary::-webkit-details-marker{display:none}
+.item-body{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font-size:.83rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>診断士1次 苦手論点カード</h1>
+      <p id="statsLine" class="sub">読み込み中...</p>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button id="viewStudyBtn" type="button" class="btn primary">カード学習</button>
+      <button id="viewListBtn" type="button" class="btn">一覧</button>
+    </div>
+  </header>
+
+  <div id="subjectTabs" class="tabs"></div>
+
+  <div id="studyControls" class="row-between">
+    <div class="seg">
+      <button id="modeDueBtn" type="button" class="active">今日の復習</button>
+      <button id="modeAllBtn" type="button">全問シャッフル</button>
+    </div>
+    <span id="progressText" class="mono">0 / 0</span>
+  </div>
+
+  <div id="progressBarWrap" class="bar"><div id="progressBar" style="width:0%"></div></div>
+
+  <main id="studyView">
+    <div id="cardBox" class="card">
+      <div class="row-between">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span id="cardSubject" class="badge"></span>
+          <span id="cardRef" class="mono" style="font-size:.76rem"></span>
+        </div>
+        <span id="cardStatusBadge" class="sub" style="margin:0"></span>
+      </div>
+
+      <div>
+        <p class="q-hint">Q. 頭の中で答えを思い浮かべてからめくってください</p>
+        <h2 id="cardQuestion" class="q-title"></h2>
+      </div>
+
+      <div id="revealWrap">
+        <button id="revealBtn" type="button" class="btn primary reveal-btn">タップして答えを見る</button>
+      </div>
+
+      <div id="answerWrap" class="ans-box hidden">
+        <div class="concl">
+          <small>結論</small>
+          <div id="cardAnswer"></div>
+        </div>
+        <div id="diagramBox"></div>
+        <div class="info-block"><b>📷 けいすけ実務たとえ：</b><span id="cardExample"></span></div>
+        <div class="info-block"><b>⚠️ 本試験のひっかけ急所：</b><span id="cardTrap"></span></div>
+
+        <div>
+          <p class="sub" style="text-align:center;margin:0 0 8px">思い出しやすさはどうでしたか？（次回出題日を自動調整）</p>
+          <div class="grade-grid">
+            <button type="button" data-grade="again" class="gbtn again"><b>もう一回</b><small>今日中</small></button>
+            <button type="button" data-grade="hard" class="gbtn hard"><b>微妙</b><small>3日後</small></button>
+            <button type="button" data-grade="good" class="gbtn good"><b>完璧！</b><small id="goodNextLabel">7日後</small></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="doneBox" class="card hidden" style="text-align:center;padding:28px 18px">
+      <div style="font-size:1.35rem;font-weight:800">🎉 今日の復習クリア！</div>
+      <p id="doneMsg" class="sub" style="font-size:.86rem"></p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px">
+        <button id="practiceAllNowBtn" type="button" class="btn primary">全問シャッフルでもう1周</button>
+        <button id="resetProgressBtn" type="button" class="btn">学習履歴をリセット</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="listView" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+    <input id="searchInput" type="search" placeholder="キーワード検索（例：VRIO、LBO、前払費用、SECI）">
+    <div id="cardListContainer" style="display:flex;flex-direction:column;gap:8px"></div>
+  </section>
+</div>
+
+<script>
+const SUBJECTS = [
+  { id: 'all', name: 'すべて' },
+  { id: 'keiei', name: '企業経営理論' },
+  { id: 'zaimu', name: '財務・会計' },
+  { id: 'unei', name: '運営管理' },
+  { id: 'keizai', name: '経済学' },
+  { id: 'joho', name: '経営情報' },
+  { id: 'homu', name: '経営法務' },
+  { id: 'chusho', name: '中小企業' }
+];
+
+const CARDS = [
+  {
+    id: 'k01', subject: 'keiei', subjectLabel: '企業経営理論', ref: '1章 VRIO分析（12/14）',
+    q: 'VRIO分析で「経済価値(V)」と「希少性(R)」はあるが、他社がすぐマネできる「模倣困難性(I)がない」状態は何になる？',
+    a: '一時的な競争優位（すぐマネされて優位が消える）',
+    diagram: `<div class="dg-grid4"><div class="dg-cell">Vのみ<br><small>競争均衡</small></div><div class="dg-cell hi"><b>V＋R</b><br><small>一時的優位</small></div><div class="dg-cell">V+R+I(O欠)<br><small>未活用</small></div><div class="dg-cell"><b>V+R+I+O</b><br><small>持続的優位</small></div></div>`,
+    ex: '長野北信で珍しい動画サービス(V+R)を出しても、誰でもすぐ真似できる撮影法だと「一時的な強み」で終わる。2014年からの実績や地元信頼(I)が加わると持続する。',
+    trap: '模倣困難性(I)の4要因「独自の歴史的条件・因果関係不明性・社会的複雑性・特許」もセットで押さえる。'
+  },
+  {
+    id: 'k02', subject: 'keiei', subjectLabel: '企業経営理論', ref: '1章 VRIO分析（12/14）',
+    q: 'VRIO分析でV・R・Iが揃っていても「O（組織）」が機能していないとどうなる？またVRIOの提唱者は誰？',
+    a: '宝の持ち腐れになり持続的競争優位にならない ／ 提唱者はバーニー（RBV）',
+    diagram: `<div class="dg-grid2"><div class="dg-cell hi"><b>バーニー（RBV・VRIO）</b><br>企業の「内部資源」に注目</div><div class="dg-cell"><b>ポーター（5フォース）</b><br>業界の「外部環境」に注目</div></div>`,
+    ex: 'どれだけ撮影技術と実績(V・R・I)があっても、価格表や提案フロー・受注体制(O)がないと売上に変わらないのと同じ。',
+    trap: '提唱者を「マイケル・ポーター」にすり替える選択肢が定番のひっかけ！'
+  },
+  {
+    id: 'k03', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題10イ 業界構造（12/14）',
+    q: '固定費の比率が高い業界や、在庫費用が高い業界では「超過需要」と「超過供給」のどちらに陥って競争が激しくなる？',
+    a: '超過供給（売り物がダブついて値下げ競争になる）',
+    diagram: `<div class="dg-flow"><span>固定費・在庫費が高い</span><span>→</span><span>操業度を上げる</span><span>→</span><b>超過供給（値崩れ）</b></div>`,
+    ex: '家賃100万円の巨大スタジオ（固定費大）を借りたら、赤字を防ぐため安くても枠を埋めようとして売り物があふれる（超過供給）。',
+    trap: '問題文では「超過需要状態に陥り」と1語だけ逆にして引っ掛けてくる。小刻みに能力を増やせる業界（問題10ア）は逆に値崩れしにくい。'
+  },
+  {
+    id: 'k04', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題10ウ 業界構造（12/14）',
+    q: 'ハーフィンダール指数（HHI）が「高い」業界は、企業数や競争がどういう状態？',
+    a: '少数の企業にシェアが集中（寡占・1強）しており、競争は緩やかになりやすい',
+    diagram: `<div class="dg-grid2"><div class="dg-cell hi"><b>指数が高い（例：0.65）</b><br>1社が80%独占＝ジャイアン1強</div><div class="dg-cell"><b>指数が低い（例：0.20）</b><br>5社が20%ずつ拮抗＝競争激化</div></div>`,
+    ex: '各社の市場シェアの「2乗の合計」で計算するため、80%の1社がいるだけで一気に数値が跳ね上がる。',
+    trap: '「指数が高い＝企業数が多く規模が拮抗し競争が激しい」と真逆に書くひっかけに注意！'
+  },
+  {
+    id: 'k05', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題10エ 業界構造（12/14）',
+    q: '自社と「売り手（仕入先・外注先）」は、①最終顧客からの利益獲得 ②利益の配分 において、それぞれ協力関係・競合関係のどっち？',
+    a: '①最終顧客からの利益獲得＝協力関係 ／ ②利益の配分＝競合関係（取り分の奪い合い）',
+    diagram: `<div class="dg-grid2"><div class="dg-cell">🤝 <b>最終顧客へ売る</b><br>パイを広げる<b>協力関係</b></div><div class="dg-cell hi">⚔️ <b>利益の配分</b><br>取り分を分け合う<b>競合関係</b></div></div>`,
+    ex: '外注編集者さんとは「工務店に良い動画を納めて売上を作る」点では協力仲間だが、「30万円の売上をどう分けるか」では取り合いになる。',
+    trap: '「利益の配分では協力、最終ユーザーからの獲得利益では競合」と前後を入れ替えてくる！'
+  },
+  {
+    id: 'k06', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題10オ 業界構造（12/14）',
+    q: '「買い手の交渉力」が強くなるのは、買い手の集中度が【高い／低い】とき？また製品が【標準化されている／いない】とき？',
+    a: '買い手の集中度が【高い】（少数の客に集中）とき ／ 製品が【標準化されている】（どこで買っても同じ）とき',
+    diagram: `<div class="dg-grid2"><div class="dg-cell hi"><b>買い手集中度が高い</b><br>売上9割が1社依存→客が強い</div><div class="dg-cell hi"><b>製品が標準化</b><br>誰が撮っても同じ→客が強い</div></div>`,
+    ex: '売上の大半が1社の大手工務店頼みで、しかも他社でも同じ動画が撮れるなら「安くしてよ」と買い手に主導権を握られる。',
+    trap: '「集中度が高い＝客の数が少ない（1社あたりがデカい）」という意味を取り違えないこと！'
+  },
+  {
+    id: 'k07', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題12エ 規模の経済（12/15）',
+    q: '生産規模の拡大で「平均費用（AC）が下がっている（規模の経済）」とき、「限界費用（MC）」も必ず下がっていると言える？',
+    a: '言えない！（限界費用MCが上がり始めていても、平均費用ACより低ければ平均費用は下がり続ける）',
+    diagram: `<div class="dg-cell">📊 <b>テスト平均点の法則</b>：今までの平均が<b>80点(AC)</b>なら、次が60点→<b>70点(MC上昇中)</b>でも、80点未満なので<b>平均点(AC)は下がり続ける！</b></div>`,
+    ex: '過去10本の平均制作費が8万円なら、11本目が6万円→12本目が7万円と1本あたり追加費用(MC)が上がっても、全体の平均費用(AC)はまだ下がる。',
+    trap: '「平均費用が逓減＝限界費用も必ず逓減していることを意味する」と断定してきたら✕！'
+  },
+  {
+    id: 'k08', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題13イ・14イ（12/15）',
+    q: '「規模の経済」「範囲の経済」「経験曲線効果」の3つは、それぞれ何がコスト低下の源泉？',
+    a: '規模＝単一事業の生産量 ／ 範囲＝複数事業での資源共有 ／ 経験曲線＝累積生産量（熟練・改善）',
+    diagram: `<div class="dg-grid3"><div class="dg-cell"><b>規模の経済</b><br>1事業の量拡大</div><div class="dg-cell hi"><b>範囲の経済</b><br>複数事業で共有</div><div class="dg-cell"><b>経験曲線</b><br>累積本数と熟練</div></div>`,
+    ex: 'カメラ機材を「ルームツアー・採用動画・ラーメン撮影」の3事業で使い回すのが範囲の経済。1人法人のまま累積50本作って制作時間が半減するのが経験曲線効果。',
+    trap: '①経験曲線効果に「事業規模を拡大し続けないと維持できない」は✕ ②単一事業のコストリーダーシップに「範囲の経済」は✕！'
+  },
+  {
+    id: 'k09', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題14 ポーター基本戦略（12/15）',
+    q: 'ポーターの3つの基本戦略で「標的市場を特定セグメントに絞り込む」のは何戦略？またその中の2タイプは？',
+    a: '集中戦略（その中に「コスト集中」と「差別化集中」の2つがある）',
+    diagram: `<div class="dg-grid2"><div class="dg-cell">業界全体×独自性<br><b>差別化戦略</b></div><div class="dg-cell">業界全体×低コスト<br><b>コストリーダーシップ</b></div><div class="dg-cell hi dg-span2" style="text-align:center">特定市場に絞る → <b>集中戦略（差別化集中 ／ コスト集中）</b></div></div>`,
+    ex: '大手カメラメーカーが全ユーザー向けに独自機能を売るのが「差別化」。KSクリエイトが「長野北信の工務店」に絞って高品質動画を売るのが「差別化集中」。',
+    trap: '①「差別化戦略とは標的市場を絞り込み…」は✕ ②「集中戦略はもっぱら低コストに励む」も✕！'
+  },
+  {
+    id: 'k10', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題15 競争地位別戦略（12/15）',
+    q: 'リーダー・チャレンジャー・フォロワー・ニッチャーのうち、①周辺需要の拡大と同質化政策をとるのは？ ②差別化で上位を狙うのは？',
+    a: '①リーダー（1位・大将） ／ ②チャレンジャー（2位・挑戦者）',
+    diagram: `<div class="dg-grid2"><div class="dg-cell hi"><b>1位 リーダー</b><br>市場拡大・非価格・同質化</div><div class="dg-cell hi"><b>2位 チャレンジャー</b><br>リーダーと<b>差別化</b></div><div class="dg-cell"><b>下位 フォロワー</b><br>リスク避け<b>模倣</b>・低価格</div><div class="dg-cell"><b>隙間 ニッチャー</b><br>特定市場に集中</div></div>`,
+    ex: '1位が値下げ合戦をすると自分が一番損をするので「非価格対応」。逆にニッチャーが市場全体を広げると1位が参入してくるのでNG。',
+    trap: '「チャレンジャーが模倣」「ニッチャーが周辺需要を拡大」「リーダーが低価格定石」はすべて入れ替えの罠！'
+  },
+  {
+    id: 'k11', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題28設問1 M&A手法（12/16）',
+    q: 'TOB・LBO・MBO・MBIのうち、「買収される相手企業の資産や収益力を担保に借金して買収する」のはどれ？またMBOとMBIの違いは？',
+    a: '相手資産を担保に借入＝LBO（レバレッジ） ／ MBO＝現経営陣が独立(Out)、MBI＝外部経営陣が乗込(In)',
+    diagram: `<div class="dg-grid2"><div class="dg-cell"><b>TOB</b>：市場外で公開買付</div><div class="dg-cell hi"><b>LBO</b>：相手資産を担保に借入</div><div class="dg-cell"><b>MBO</b>：現経営陣が独立(Out)</div><div class="dg-cell"><b>MBI</b>：外部経営陣が乗込(In)</div></div>`,
+    ex: 'LBOのLはレバレッジ（てこ）。自分の財布ではなく「買われる会社の将来の稼ぎと資産」を担保に銀行から借りて買う。',
+    trap: 'TOBは「証券取引所（株式市場）を通さず」株主から直接買い集める点も押さえる。'
+  },
+  {
+    id: 'k12', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題28設問2・29 買収防衛策（12/16）',
+    q: '敵対的買収の防衛策5つ：①巨額退職金 ②敵以外に新株発行 ③多額の負債を抱える ④お宝事業を売却 ⑤友好企業に身売り、それぞれの名前は？',
+    a: '①ゴールデンパラシュート ②ポイズンピル ③焦土作戦 ④クラウンジュエル ⑤ホワイトナイト',
+    diagram: `<div class="dg-grid2"><div class="dg-cell">🪂 <b>Gパラシュート</b>：役員巨額退職金</div><div class="dg-cell hi">💊 <b>ポイズンピル</b>：新株で持株薄める</div><div class="dg-cell hi">🔥 <b>焦土作戦</b>：あえて借金背負う</div><div class="dg-cell">👑 <b>クラウンジュエル</b>：お宝事業売却</div></div>`,
+    ex: '英語の直訳イメージで一発！「毒薬（ポイズンピル）＝株を薄める」「焼け野原（焦土作戦）＝借金まみれにする」。',
+    trap: '問題29イのように「ポイズンピルとは、あえて多額の負債を背負う…」と焦土作戦とすり替えるのが超定番！'
+  },
+  {
+    id: 'k13', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題29ウ・30 アライアンス（12/16）',
+    q: '「戦略的提携（アライアンス）」と「合弁（ジョイントベンチャー）」の決定的な違いは？またアライアンスは永続的な関係か？',
+    a: 'アライアンス＝契約ベースの緩い協力（永続的ではない） ／ ジョイントベンチャー＝共同出資で新会社を設立',
+    diagram: `<div class="dg-grid2"><div class="dg-cell"><b>アライアンス</b><br>契約のみ・独立維持・終わればライバルにも戻る</div><div class="dg-cell hi"><b>ジョイントベンチャー</b><br>共同出資で<b>新会社設立</b></div></div>`,
+    ex: '案件ごとにWeb制作会社と契約して組むのがアライアンス。2社でお金を出し合って新しい法人を作るのがジョイントベンチャー。',
+    trap: '「戦略的提携とは新会社を設立すること」「アライアンスにより永続的な関係を構築」はどちらも✕！'
+  },
+  {
+    id: 'k14', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題29ア・30エ 垂直統合（12/16）',
+    q: '垂直統合で「仕入先（原材料側）」を取り込むのと「販売先（顧客側）」を取り込むのは、それぞれ【川上／川下】【前方／後方】のどっち？',
+    a: '仕入先側＝川上（後方統合） ／ 販売先・顧客側＝川下（前方統合）',
+    diagram: `<div class="dg-flow"><span>⛰️ <b>川上＝後方</b>(仕入先)</span><span>→</span><b>自社</b><span>→</span><span>🌊 <b>川下＝前方</b>(販売先・客)</span></div>`,
+    ex: '完成品がお客さん（未来＝前方）へ向かって川を流れていくイメージ！お客さんに近づくのが「川下＝前方」、材料へ遡るのが「川上＝後方」。',
+    trap: '仕入先メーカーが「多数」あるなら買いたたかれないので、わざわざ川上の垂直統合をする必要性は低い（問題29ア）。'
+  },
+  {
+    id: 'k15', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題32・33 モジュール型（12/17）',
+    q: 'モジュール型アーキテクチャでは、①システム全体の最適設計はしやすい？ ②部品メーカーと完成品メーカーのどちらが高収益になりやすい？',
+    a: '①最適設計はしにくい（汎用性のムダが出る） ／ ②モジュール（部品）メーカーのほうが高収益になりやすい',
+    diagram: `<div class="dg-grid2"><div class="dg-cell hi"><b>モジュール型（自作PC・交換レンズ）</b><br>1部品1機能・<b>部品側が儲かる</b></div><div class="dg-cell"><b>インテグラル型（普通乗用車）</b><br>すり合わせ・<b>全体最適設計</b>に強い</div></div>`,
+    ex: 'パソコン業界でCPU(Intel)やGPU(NVIDIA)の部品メーカーが高収益になり、市販パーツを組むだけの完成品メーカーは差別化できず薄利になるのと同じ。',
+    trap: '部品メーカーが普及のために渡す実装可能な試作品を「レファレンス・モデル」と呼ぶ（問題33ウ○）。'
+  },
+  {
+    id: 'k16', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題33エ 生産性のジレンマ（12/17）',
+    q: '「ドミナントデザイン（業界の定番の型）の確立」と「生産性のジレンマの発生」は、時系列でどちらが先に起きる？',
+    a: '①ドミナントデザイン確立が先 → ②工程改善・効率化に集中 → ③生産性のジレンマ（画期的新製品が出せなくなる）',
+    diagram: `<div class="dg-flow"><span>①定番の型が決まる</span><span>→</span><span>②安く作る改善に集中</span><span>→</span><b>③革新が止まる(ジレンマ)</b></div>`,
+    ex: '定番の形（例：QWERTY配列や車の基本構造）が固まった後、専用設備でコスト削減を極めるほど、その設備が無駄になる大改革ができなくなる現象。',
+    trap: '問題33エのように「生産性のジレンマが生じ → ドミナントデザインが形成される」と因果を逆にするひっかけに注意！'
+  },
+  {
+    id: 'k17', subject: 'keiei', subjectLabel: '企業経営理論', ref: '技術経営 3つの関門（12/18）',
+    q: '基礎研究から事業化・市場定着までに立ちはだかる「3つの関門」を、時系列順に並べると？',
+    a: '①魔の川（研究→開発） → ②死の谷（開発→製品化・資金難） → ③ダーウィンの海（市場での競争・淘汰）',
+    diagram: `<div class="dg-grid3"><div class="dg-cell">① 🏞️ <b>魔の川</b><br>基礎研究→開発</div><div class="dg-cell">② 🏜️ <b>死の谷</b><br>開発→事業化</div><div class="dg-cell hi">③ 🌊 <b>ダーウィンの海</b><br>市場競争で生存</div></div>`,
+    ex: '自然の水の流れと同じく「山奥の川 → 深い谷 → 最後は大海原（海）へ出る！」と覚えると順番を絶対に間違えない。',
+    trap: '「死の谷」と「ダーウィンの海」の順番や中身を入れ替える問題が頻出！'
+  },
+  {
+    id: 'k18', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題39 I-Rフレームワーク（12/18）',
+    q: 'I-Rフレームワークの4戦略（グローバル／マルチナショナル／インターナショナル／トランスナショナル）のそれぞれの特徴は？',
+    a: 'グローバル＝本社集中・世界標準 ／ マルチ＝子会社に高度な自律性 ／ インター＝本国技術を移転 ／ トランス＝両立・双方向ネットワーク',
+    diagram: `<div class="dg-grid2"><div class="dg-cell"><b>グローバル</b>(I高・R低)<br>世界統一・本社集中</div><div class="dg-cell hi"><b>トランスナショナル</b>(I高・R高)<br>両立・双方向ネットワーク</div><div class="dg-cell"><b>インターナショナル</b>(I低・R低)<br>本国技術を海外へ一方向移転</div><div class="dg-cell"><b>マルチナショナル</b>(I低・R高)<br>現地子会社に高度な自律性</div></div>`,
+    ex: '海外展開ラーメン店で、世界統一レシピがグローバル、国ごとに味を任せるのがマルチ、本店の味を輸出するのがインター、海外ヒットを逆輸入し合うのがトランス。',
+    trap: '2軸は「グローバル統合(I)」と「ローカル適合(R)」。コスト×差別化ではない！またグローバルとマルチの説明丸ごと入れ替えが定番。'
+  },
+  {
+    id: 'k19', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題40 CSR・SDGs・ガバナンス（12/18）',
+    q: '①SDGsの3つの数字は？ ②「所有と経営の分離」と「所有と支配の分離」の違いは？',
+    a: '①17のゴール・169のターゲット・2030年 ／ ②経営の分離＝専門経営者へ委任、支配の分離＝株主が分散し発言権が低下',
+    diagram: `<div class="dg-grid2"><div class="dg-cell hi"><b>SDGs</b><br>いいな(<b>17</b>)・いろいろ工夫(<b>169</b>)・<b>2030年</b></div><div class="dg-cell"><b>CSV（ポーター）</b><br>社会価値と経済価値を<b>同時に創造</b></div></div>`,
+    ex: 'CSVは「社会価値のほうが上」ではなく「お客さんも自分も儲かる（両立）」。同族企業の3円は「家族・所有・事業」（リーダーシップは✕）。',
+    trap: '問題40オのように「オーナーから専門経営者に委ねることを所有と支配の分離という（正：経営の分離）」と1語変えてくる！'
+  },
+  {
+    id: 'k20', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題48 組織ライフサイクル（12/21）',
+    q: '組織のライフサイクル4段階の順番は？また、官僚制が進みすぎて規則通りにしか動けなくなる逆機能を何と呼ぶ？',
+    a: '起業家 → 共同体 → 公式化 → 精巧化段階 ／ 硬直化の逆機能＝「訓練された無能」',
+    diagram: `<div class="dg-grid4"><div class="dg-cell">①起業家<br><small>ワンマン</small></div><div class="dg-cell">②共同体<br><small>非公式・熱量</small></div><div class="dg-cell">③公式化<br><small>ルール・官僚</small></div><div class="dg-cell hi">④精巧化<br><small>小集団で再活性</small></div></div>`,
+    ex: '1人創業（内部管理は軽視）→仲間と熱量で走る→ルール整備（えこひいき無しの没主観的判断）→大企業病を小チーム制で打破する流れ。',
+    trap: '共同体段階を「フォーマル（公式）な意思疎通」としたり、公式化段階を「没主観的判断を避ける」としたら✕！'
+  },
+  {
+    id: 'k21', subject: 'keiei', subjectLabel: '企業経営理論', ref: '問題52〜54 モチベーション（12/21）',
+    q: '①出来高給（量で払う）で「報酬をもらいすぎ」と不公平を感じた人はどう動く？ ②裁量や権限を縦に広げるのは職務拡大・職務充実のどっち？',
+    a: '①生産量を減らし、そのぶん品質を上げる（アダムスの公平説） ／ ②職務充実（アージリス等）',
+    diagram: `<div class="dg-grid2"><div class="dg-cell"><b>ハーズバーグ二要因</b><br>給与＝衛生要因（不満消すだけ）<br>達成感＝動機づけ要因</div><div class="dg-cell"><b>ブルーム期待理論</b><br>期待（確率）×誘意性（魅力）の<b>かけ算（積）</b></div></div>`,
+    ex: '1本いくらの出来高で「もらいすぎで申し訳ない」と感じたら、本数を控えめにして1本あたりの編集クオリティを上げて釣り合いを取る心理。',
+    trap: 'アルダファーERGは「5段階全体を3つに集約・同時並存あり・退行あり」。マズローに退行はない！'
+  },
+  {
+    id: 'k22', subject: 'keiei', subjectLabel: '企業経営理論', ref: 'テキストP.72・158 SECI・組織学習（12/21）',
+    q: '①SECIモデルで「暗黙知→形式知」にするのは何化？ ②組織学習サイクルの4つの断絶（不完全な学習）の名前は？',
+    a: '①表出化 ／ ②役割制約的学習・傍観者的学習・迷信的学習・曖昧さのもとでの学習',
+    diagram: `<div class="dg-grid2"><div class="dg-cell hi"><b>SECI</b>：①共同化(暗→暗) → ②<b>表出化(暗→形)</b> → ③連結化(形→形) → ④内面化(形→暗)</div><div class="dg-cell"><b>4断絶</b>：信念→[役割制約]→個人行動→[傍観者]→組織行動→[迷信]→環境反応→[曖昧]</div></div>`,
+    ex: 'けいすけさんの撮影の勘（暗黙知）をSKILL.mdの言葉に書き出すのが「表出化」。たまたま売れたのを実力と勘違いするのが「迷信的学習」。',
+    trap: '今のやり方でそこそこ儲かっていて新戦略を探さなくなる現象は「有能性のわな（コンピテンシー・トラップ）」！'
+  },
+  {
+    id: 'z01', subject: 'zaimu', subjectLabel: '財務・会計', ref: 'テキストP.15-16 分類基準（12/17）',
+    q: '貸借対照表（B/S）の流動・固定の振り分けで、本業の「売掛金・買掛金・商品」は決済や販売が1年を超えてもどちらに入る？',
+    a: '無条件で「流動」（正常営業循環基準が最優先されるため）',
+    diagram: `<div class="dg-flow"><span>①本業の営業循環内？</span><span>→ YES →</span><b>流動！</b><span>／ NO → ②1年以内か？（一年基準）</span></div>`,
+    ex: '本業の撮影代金の売掛金なら、たとえ入金が1年半後でも「流動資産」。貸付金や借入金など営業外のものだけ「1年以内＝流動、1年超＝固定」で分ける。',
+    trap: '「回収期限が1年を超える売掛金は固定資産に分類する」と出たら100%ひっかけ（✕）！'
+  },
+  {
+    id: 'z02', subject: 'zaimu', subjectLabel: '財務・会計', ref: '問題2 経過勘定4兄弟（12/17）',
+    q: '「前払費用・未収収益・未払費用・前受収益」のうち、流動資産に入る2つと、流動負債に入る2つはどれ？',
+    a: '流動資産＝前払費用・未収収益（あとでトクする権利） ／ 流動負債＝未払費用・前受収益（あとで払う・提供する義務）',
+    diagram: `<div class="dg-grid2"><div class="dg-cell hi"><b>流動資産（権利・トク）</b><br>・前払費用（先に払った）<br>・未収収益（まだ貰ってない）</div><div class="dg-cell"><b>流動負債（義務・ツケ）</b><br>・未払費用（まだ払ってない）<br>・前受収益（先に貰った）</div></div>`,
+    ex: 'Adobe代を1年分先払いしたのが「前払費用（資産）」。撮影前に着手金を先にもらったのが「前受（負債＝これから納品する義務）」。',
+    trap: '経過勘定4兄弟はすべて「流動」に入る点もセットで押さえる！'
+  },
+  {
+    id: 'z03', subject: 'zaimu', subjectLabel: '財務・会計', ref: 'テキストP.17設例（12/17）',
+    q: '①本業の商品・サービスを売った代金の未回収 と ②本業以外（使っていた機材や備品の売却など）の未回収、勘定科目はそれぞれ何？',
+    a: '①本業の未回収＝売掛金 ／ ②本業以外の未回収＝未収金（未収入金）',
+    diagram: `<div class="dg-grid2"><div class="dg-cell hi"><b>本業の売上未回収</b><br>→ <b>売掛金</b>（流動資産）</div><div class="dg-cell"><b>本業以外の売却未回収</b><br>→ <b>未収入金</b>（短期なら流動資産）</div></div>`,
+    ex: '工務店への動画納品代金の請求中＝「売掛金」。使わなくなった旧レンズを売ってまだ入金されていない＝「未収入金」。',
+    trap: '「販売した自社商品の代金をいまだ受け取っていない場合は未収入金である」は✕（正：売掛金）！'
+  },
+  {
+    id: 'z04', subject: 'zaimu', subjectLabel: '財務・会計', ref: '問題2設問1＋音声弱点（12/17）',
+    q: '【12/17音声で要注意だった科目】「商標権」「建設仮勘定」「長期貸付金」は、B/Sのどの区分に入る？',
+    a: '3つともすべて「固定資産」！（純資産ではないので注意！）',
+    diagram: `<div class="dg-grid3"><div class="dg-cell"><b>建設仮勘定</b><br>有形固定資産</div><div class="dg-cell hi"><b>商標権・特許権</b><br>無形固定資産</div><div class="dg-cell"><b>長期貸付金</b><br>投資その他の資産</div></div>`,
+    ex: '商標権は形はないけれど、事業で長く稼ぐための「道具・権利」なので純資産ではなく「無形固定資産（資産の部）」に入る！',
+    trap: '建設仮勘定は「完成前の建物の手付金」なので有形固定資産（完成するまで減価償却しない点も頻出）。'
+  },
+  {
+    id: 'z05', subject: 'zaimu', subjectLabel: '財務・会計', ref: '問題2設問2 引当金（12/17）',
+    q: '「退職給付引当金」と「貸倒引当金」は、それぞれ貸借対照表（B/S）のどこにどう記載される？',
+    a: '退職給付引当金＝固定負債 ／ 貸倒引当金＝資産の部（売掛金や貸付金の下）にマイナス（▲）で記載',
+    diagram: `<div class="dg-grid2"><div class="dg-cell"><b>資産の部（左側）</b><br>売掛金 160 ／ <b>貸倒引当金 ▲8</b></div><div class="dg-cell hi"><b>固定負債（右側）</b><br>社債 100 ／ <b>退職給付引当金 50</b></div></div>`,
+    ex: '退職金は何年も先に社員へ払う義務なので「固定負債」。貸倒引当金は「売掛金のうち回収できなさそうな予想額」を引くものなので資産のマイナス。',
+    trap: '同じ「引当金」という名前でも、入る場所（左側の▲ vs 右側の固定負債）が全く違う！'
+  },
+  {
+    id: 'z06', subject: 'zaimu', subjectLabel: '財務・会計', ref: '問題2設問2・P.22 純資産（12/17）',
+    q: '「資本準備金・利益準備金・任意積立金・繰越利益剰余金」はどこに入る？また「自己株式」はどう扱われる？',
+    a: 'すべて「純資産」（返済不要の会社の元手＋過去の利益の蓄積） ／ 自己株式は純資産のマイナス（▲）控除項目',
+    diagram: `<div class="dg-cell">💰 <b>純資産の見分け方</b>：「資本」「利益」「準備金」「積立金」「剰余金」とつけば全部<b>純資産</b>！（<b>自己株式▲</b>だけマイナス）</div>`,
+    ex: '固定資産は「事業で使うカメラやPC（左側の財産）」、純資産は「それらが誰のお金（返済不要の自分のお金）で買われたか（右側の出どころ）」。',
+    trap: '負債が資産を上回って純資産がマイナスになる状態を「債務超過」と呼ぶ（テキストP.23）。'
+  }
+];
+
+const STORAGE_KEY = 'keisuke_shindanshi_srs_v1';
+const DAY_MS = 86400000;
+
+function loadState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; } }
+function saveState(st) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (e) {} }
+
+let srsState = loadState();
+let currentSubject = 'all';
+let currentMode = 'due';
+let currentView = 'study';
+let queue = [];
+let queueTotal = 0;
+let currentCard = null;
+
+function todayStart() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
+function isDue(cardId) { const rec = srsState[cardId]; return !rec || !rec.due || rec.due <= Date.now(); }
+function getPool() { return CARDS.filter(c => currentSubject === 'all' || c.subject === currentSubject); }
+function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function updateHeaderStats() {
+  const total = CARDS.length;
+  const dueCount = CARDS.filter(c => isDue(c.id)).length;
+  const mastered = CARDS.filter(c => (srsState[c.id]?.interval || 0) >= 7).length;
+  document.getElementById('statsLine').textContent = `収録 ${total}問 ｜ 今日やる復習 ${dueCount}問 ｜ 定着済 ${mastered}問`;
+}
+
+function renderTabs() {
+  const wrap = document.getElementById('subjectTabs');
+  wrap.innerHTML = '';
+  SUBJECTS.forEach(sub => {
+    const count = sub.id === 'all' ? CARDS.length : CARDS.filter(c => c.subject === sub.id).length;
+    const due = (sub.id === 'all' ? CARDS : CARDS.filter(c => c.subject === sub.id)).filter(c => isDue(c.id)).length;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.disabled = count === 0;
+    btn.className = 'tab' + (currentSubject === sub.id ? ' active' : '');
+    btn.textContent = count > 0 ? `${sub.name} (${currentMode === 'due' ? due + '/' + count : count})` : `${sub.name} (準備中)`;
+    if (count > 0) {
+      btn.addEventListener('click', () => {
+        currentSubject = sub.id;
+        if (currentView === 'study') buildQueue(); else { renderTabs(); renderList(); }
+      });
+    }
+    wrap.appendChild(btn);
+  });
+  document.getElementById('modeDueBtn').className = currentMode === 'due' ? 'active' : '';
+  document.getElementById('modeAllBtn').className = currentMode === 'all' ? 'active' : '';
+}
+
+function buildQueue() {
+  const pool = getPool();
+  queue = currentMode === 'due' ? pool.filter(c => isDue(c.id)) : shuffle(pool);
+  queueTotal = queue.length;
+  nextCard();
+  updateHeaderStats();
+  renderTabs();
+}
+
+function nextCard() {
+  const cardBox = document.getElementById('cardBox');
+  const doneBox = document.getElementById('doneBox');
+  const doneCount = queueTotal - queue.length;
+  const pct = queueTotal === 0 ? 100 : Math.round((doneCount / queueTotal) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = queueTotal === 0 ? '0 / 0' : `${Math.min(doneCount + 1, queueTotal)} / ${queueTotal}`;
+
+  if (queue.length === 0) {
+    currentCard = null;
+    cardBox.classList.add('hidden');
+    doneBox.classList.remove('hidden');
+    document.getElementById('progressText').textContent = `${queueTotal} / ${queueTotal}`;
+    document.getElementById('doneMsg').textContent = currentMode === 'due'
+      ? '今日期限のカードはすべて完了しました！「微妙（3日後）」「完璧（7日後〜）」にしたカードは忘れかけた頃に自動で再出題されます。'
+      : '選択中の科目の全カードを一周しました！お疲れさまでした。';
+    return;
+  }
+
+  cardBox.classList.remove('hidden');
+  doneBox.classList.add('hidden');
+  currentCard = queue[0];
+  document.getElementById('cardSubject').textContent = currentCard.subjectLabel;
+  document.getElementById('cardRef').textContent = currentCard.ref;
+  document.getElementById('cardQuestion').textContent = currentCard.q;
+  document.getElementById('cardAnswer').textContent = currentCard.a;
+  document.getElementById('diagramBox').innerHTML = currentCard.diagram || '';
+  document.getElementById('cardExample').textContent = currentCard.ex;
+  document.getElementById('cardTrap').textContent = currentCard.trap;
+
+  const rec = srsState[currentCard.id];
+  const nextGoodDays = rec && rec.interval >= 7 ? Math.min(rec.interval * 2, 30) : 7;
+  document.getElementById('goodNextLabel').textContent = `${nextGoodDays}日後`;
+  document.getElementById('cardStatusBadge').textContent = !rec ? '初回' : rec.interval === 0 ? '再確認中' : `前回: ${rec.interval}日間隔`;
+  document.getElementById('revealWrap').classList.remove('hidden');
+  document.getElementById('answerWrap').classList.add('hidden');
+}
+
+function gradeCard(grade) {
+  if (!currentCard) return;
+  const card = queue.shift();
+  const prev = srsState[card.id] || { interval: 0, reps: 0 };
+  if (grade === 'again') {
+    srsState[card.id] = { interval: 0, reps: 0, due: Date.now() };
+    queue.push(card);
+  } else if (grade === 'hard') {
+    srsState[card.id] = { interval: 3, reps: prev.reps + 1, due: todayStart() + 3 * DAY_MS };
+  } else {
+    const nextDays = prev.interval >= 7 ? Math.min(prev.interval * 2, 30) : 7;
+    srsState[card.id] = { interval: nextDays, reps: prev.reps + 1, due: todayStart() + nextDays * DAY_MS };
+  }
+  saveState(srsState);
+  updateHeaderStats();
+  renderTabs();
+  nextCard();
+}
+
+function renderList() {
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const pool = getPool().filter(c => !q || c.q.toLowerCase().includes(q) || c.a.toLowerCase().includes(q) || c.ex.toLowerCase().includes(q) || c.trap.toLowerCase().includes(q) || c.ref.toLowerCase().includes(q));
+  const container = document.getElementById('cardListContainer');
+  container.innerHTML = '';
+  if (pool.length === 0) { container.innerHTML = '<p class="sub" style="text-align:center;padding:16px">該当するカードがありません。</p>'; return; }
+  pool.forEach(c => {
+    const rec = srsState[c.id];
+    const status = !rec ? '未学習' : isDue(c.id) ? '今日復習' : `${rec.interval}日間隔`;
+    const el = document.createElement('details');
+    el.className = 'item';
+    el.innerHTML = `
+      <summary>
+        <span><small class="sub" style="display:block;font-weight:400">${c.subjectLabel} ｜ ${c.ref}</small>${c.q}</span>
+        <span class="badge" style="flex-shrink:0">${status}</span>
+      </summary>
+      <div class="item-body">
+        <div class="concl"><div>${c.a}</div></div>
+        <div>${c.diagram || ''}</div>
+        <div><b>📷 実務たとえ：</b>${c.ex}</div>
+        <div><b>⚠️ ひっかけ急所：</b>${c.trap}</div>
+      </div>`;
+    container.appendChild(el);
+  });
+}
+
+function setView(view) {
+  currentView = view;
+  const isStudy = view === 'study';
+  document.getElementById('studyView').classList.toggle('hidden', !isStudy);
+  document.getElementById('studyControls').classList.toggle('hidden', !isStudy);
+  document.getElementById('progressBarWrap').classList.toggle('hidden', !isStudy);
+  document.getElementById('listView').classList.toggle('hidden', isStudy);
+  document.getElementById('viewStudyBtn').className = 'btn' + (isStudy ? ' primary' : '');
+  document.getElementById('viewListBtn').className = 'btn' + (!isStudy ? ' primary' : '');
+  if (isStudy) buildQueue(); else renderList();
+}
+
+document.getElementById('revealBtn').addEventListener('click', () => {
+  document.getElementById('revealWrap').classList.add('hidden');
+  document.getElementById('answerWrap').classList.remove('hidden');
+});
+document.querySelectorAll('.gbtn').forEach(btn => btn.addEventListener('click', () => gradeCard(btn.dataset.grade)));
+document.getElementById('modeDueBtn').addEventListener('click', () => { currentMode = 'due'; buildQueue(); });
+document.getElementById('modeAllBtn').addEventListener('click', () => { currentMode = 'all'; buildQueue(); });
+document.getElementById('practiceAllNowBtn').addEventListener('click', () => { currentMode = 'all'; buildQueue(); });
+document.getElementById('resetProgressBtn').addEventListener('click', () => { srsState = {}; saveState(srsState); currentMode = 'due'; buildQueue(); });
+document.getElementById('viewStudyBtn').addEventListener('click', () => setView('study'));
+document.getElementById('viewListBtn').addEventListener('click', () => setView('list'));
+document.getElementById('searchInput').addEventListener('input', renderList);
+
+buildQueue();
+</script>
+</body>
+</html>
